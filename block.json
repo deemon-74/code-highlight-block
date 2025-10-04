@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "chb/code-highlight",
+	"title": "Code Highlight",
+	"category": "formatting",
+	"icon": "editor-code",
+	"description": "Вставьте код с подсветкой синтаксиса и кнопкой копирования.",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"content": { "type": "string", "default": "" },
+		"language": { "type": "string", "default": "javascript" }
+	},
+	"editorScript": "file:./editor.js"
+}
