@@ -1,67 +1,86 @@
-const { __ } = wp.i18n;
-const { registerBlockType } = wp.blocks;
-const { useBlockProps, RichText } = wp.blockEditor;
-const { InspectorControls } = wp.blockEditor;
-const { PanelBody, SelectControl } = wp.components;
+(function () {
+	'use strict';
 
-registerBlockType('chb/code-highlight', {
-	attributes: {
-		content: { type: 'string', default: '' },
-		language: { type: 'string', default: 'javascript' }
-	},
+	const { registerBlockType } = wp.blocks;
+	const { useBlockProps, RichText } = wp.blockEditor;
+	const { InspectorControls } = wp.blockEditor;
+	const { PanelBody, SelectControl } = wp.components;
 
-	edit({ attributes, setAttributes }) {
-		const { content, language } = attributes;
+	const languages = [
+		{ label: 'JavaScript', value: 'javascript' },
+		{ label: 'HTML', value: 'html' },
+		{ label: 'CSS', value: 'css' },
+		{ label: 'PHP', value: 'php' },
+		{ label: 'Python', value: 'python' },
+		{ label: 'Bash', value: 'bash' },
+		{ label: 'JSON', value: 'json' },
+		{ label: 'Plain Text', value: 'text' }
+	];
 
-		const languages = [
-			{ label: 'JavaScript', value: 'javascript' },
-			{ label: 'HTML', value: 'html' },
-			{ label: 'CSS', value: 'css' },
-			{ label: 'PHP', value: 'php' },
-			{ label: 'Python', value: 'python' },
-			{ label: 'Bash', value: 'bash' },
-			{ label: 'JSON', value: 'json' },
-			{ label: 'Plain Text', value: 'text' }
-		];
+	registerBlockType('code-highlight-block/code', {
+		attributes: {
+			content: { type: 'string', default: '' },
+			language: { type: 'string', default: 'javascript' }
+		},
 
-		return (
-			<>
-				<InspectorControls>
-					<PanelBody title="Язык программирования">
-						<SelectControl
-							label="Язык"
-							value={language}
-							options={languages}
-							onChange={(val) => setAttributes({ language: val })}
-						/>
-					</PanelBody>
-				</InspectorControls>
+		edit: function (props) {
+			const { attributes, setAttributes } = props;
+			const { content, language } = attributes;
+			const el = wp.element.createElement;
 
-				<div {...useBlockProps()}>
-					<RichText
-						tagName="pre"
-						className={`language-${language}`}
-						value={content}
-						onChange={(val) => setAttributes({ content: val })}
-						placeholder="Вставьте код (переносы строк сохраняются)..."
-						allowedFormats={[]}
-						__unstableMultilineTag="br"
-						__unstableDisableFormats
-						style={{ whiteSpace: 'pre', fontFamily: 'monospace', margin: 0, padding: '1em' }}
-					/>
-				</div>
-			</>
-		);
-	},
+			return [
+				el(
+					InspectorControls,
+					{ key: 'inspector' },
+					el(
+						PanelBody,
+						{ title: 'Язык программирования' },
+						el(
+							SelectControl,
+							{
+								label: 'Язык',
+								value: language,
+								options: languages,
+								onChange: (val) => setAttributes({ language: val })
+							}
+						)
+					)
+				),
+				el(
+					'div',
+					useBlockProps(),
+					el(
+						RichText,
+						{
+							tagName: 'pre',
+							className: 'language-' + language,
+							value: content,
+							onChange: (val) => setAttributes({ content: val }),
+							placeholder: 'Вставьте код (переносы строк сохраняются)...',
+							allowedFormats: [],
+							__unstableMultilineTag: 'br',
+							__unstableDisableFormats: true,
+							style: { whiteSpace: 'pre', fontFamily: 'monospace', padding: '1em', margin: 0 }
+						}
+					)
+				)
+			];
+		},
 
-	save({ attributes }) {
-		const { content, language } = attributes;
-		return (
-			<div {...useBlockProps.save()}>
-				<pre className={`language-${language}`}>
-					<code>{content}</code>
-				</pre>
-			</div>
-		);
-	}
-});
+		save: function (props) {
+			const { attributes } = props;
+			const { content, language } = attributes;
+			const el = wp.element.createElement;
+
+			return el(
+				'div',
+				useBlockProps.save(),
+				el(
+					'pre',
+					{ className: 'language-' + language },
+					el('code', null, content)
+				)
+			);
+		}
+	});
+})();
